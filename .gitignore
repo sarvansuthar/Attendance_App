@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.next/
+.gradle/
+build/
+local.properties
+google-services.json
+.backups/

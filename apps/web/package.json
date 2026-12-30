@@ -1,0 +1,29 @@
+{
+  "name": "@attendance/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test": "node --test scripts/*.test.mjs",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.2.1",
+    "firebase": "^13.5.1",
+    "next": "^15.5.29",
+    "qrcode": "^1.5.4",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "socket.io-client": "^4.8.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.18",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.1.17",
+    "@types/react-dom": "^19.1.11",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^4.1.18",
+    "typescript": "^5.9.3"
+  }
+}

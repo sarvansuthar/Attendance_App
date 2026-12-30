@@ -1,0 +1,1 @@
+ALTER TABLE "DeviceSession" ADD COLUMN "newDevice" BOOLEAN NOT NULL DEFAULT false;

@@ -1,0 +1,22 @@
+# Upload only the web and API source and their workspace manifests.
+/*
+!/apps/
+!/package.json
+!/package-lock.json
+!/vercel.json
+
+# Local secrets, mobile build inputs, credentials, and generated artifacts stay local.
+apps/android/
+**/.env
+**/.env.*
+**/google-services.json
+**/local.properties
+**/*.pem
+**/*.key
+**/*.p12
+**/*.jks
+**/*.keystore
+**/*.log
+**/node_modules/
+**/dist/
+**/.next/

@@ -1,0 +1,272 @@
+# Master Development Prompt: QR-Based Attendance Management System
+
+You are a senior full-stack software architect and developer. Your task is to build a production-quality QR-based Attendance Management System according to the following specifications.
+
+## 1. Project overview
+
+Build a centralized attendance management system consisting of:
+
+1. Web-based admin portal.
+2. Web-based student portal, including access for iOS users.
+3. Native Android app for students.
+
+These three clients share one centralized backend REST API and one PostgreSQL database.
+
+All applications must use the same backend and database; attendance and security rules must be enforced centrally.
+
+## 2. Technology stack
+
+Use the following technologies:
+
+- Android: Kotlin and Jetpack Compose.
+- Admin and student web portals: Next.js, TypeScript and Tailwind CSS.
+- Backend: Node.js with NestJS or Express.
+- Database: PostgreSQL.
+- ORM: Prisma.
+- Authentication: Firebase Authentication.
+- Realtime updates: Socket.IO.
+- QR generation: Secure QR code generation library.
+- QR scanning: Google ML Kit.
+- Excel export: ExcelJS.
+- PDF export: PDFKit.
+
+Keep the architecture modular, maintainable and scalable.
+
+## 3. Student application
+
+Implement the following features:
+
+### Registration
+- Students register using an email address ending in `@iitrpr.ac.in`.
+- Collect the student's WhatsApp mobile number during registration and store it with their student profile.
+- Verify email using a numeric OTP.
+- OTPs expire after 10 minutes, allow at most five incorrect attempts, and can be resent after 60 seconds.
+- Create student accounts.
+- Prevent duplicate registrations.
+- Store authentication UID in PostgreSQL.
+
+### Login
+- Authenticate students securely.
+- Maintain authenticated sessions.
+- Support logout restrictions.
+
+### Dashboard
+Display:
+- Student name.
+- Overall attendance percentage.
+- Course-wise attendance.
+- QR scanner button.
+- Attendance history.
+- Logout button.
+
+### QR attendance
+- Open device camera.
+- Scan dynamic QR codes.
+- Submit QR token to backend.
+- Backend validates the token and student identity.
+- Check for duplicate attendance. Course enrollment is not required.
+- Record attendance only after successful validation.
+- Display clear success and error messages.
+
+### Logout restriction
+- After successful attendance marking, block logout for 15 minutes.
+- Apply the restriction to every device signed into the student's account.
+- Enforce this restriction on the backend.
+- Preserve restriction after app restart.
+- Display remaining restriction time.
+- Do not rely exclusively on client-side state.
+
+## 4. Admin portal
+
+Implement the following modules:
+
+### Admin authentication
+Secure administrator login and role-based access control.
+
+### Course management
+Allow admins to:
+- Create courses.
+- Edit courses.
+- Activate/deactivate courses.
+- View course details.
+
+### Student management
+Allow admins to:
+- View registered students.
+- Search students.
+
+### Attendance management
+Admin should:
+1. Select a course.
+2. Select today's date or a previous attendance date.
+3. Start attendance.
+4. Display a dynamic QR code.
+5. Refresh the QR every 5 seconds.
+6. View live attendance counts and student lists.
+7. Stop attendance.
+
+Multiple attendance sessions for the same course and date must be supported.
+
+### Session management
+Display all attendance sessions with:
+- Session ID.
+- Course.
+- Date.
+- Start/end time.
+- Present count.
+- Session status.
+
+Allow admins to:
+- View sessions.
+- Delete unpublished sessions.
+- Review attendance.
+- Correct attendance before publishing.
+- Publish attendance to the master database.
+
+### Master attendance
+Maintain a centralized master attendance table containing records across all courses.
+
+Support:
+- Course filtering.
+- Student filtering.
+- Date filtering.
+- Ascending/descending sorting.
+- Attendance status filtering.
+
+### Export
+Provide:
+- Excel export.
+- PDF export.
+- Course-wise export.
+- Date-range export.
+- Student-wise export.
+
+## 4A. Student web portal
+
+Provide a web-based student portal that uses the same backend and database as the admin portal and Android app. The portal must be usable on iOS devices.
+
+The student web portal must support the same student features as the Android app, including registration, login, dashboard, attendance history, QR scanning, attendance submission, and the logout restriction. It must collect the student's WhatsApp mobile number during registration and follow the same backend-enforced attendance and security rules as the Android app.
+
+## 5. Database requirements
+
+Create properly normalized PostgreSQL tables for:
+
+- Students.
+- Admins.
+- Courses.
+- AttendanceSessions.
+- SessionAttendance.
+- MasterAttendance.
+- DeviceSessions.
+- QR tokens, if required by the selected token architecture.
+- AuditLogs.
+
+Use UUID primary keys, appropriate foreign keys, indexes and database constraints.
+
+Enforce unique attendance per student per session.
+
+Multiple sessions for one course and date must be supported.
+
+Publishing must be transactional and idempotent.
+
+Keep pending session records separate from finalized master attendance records.
+
+## 6. Security requirements
+
+- All APIs must use authentication and authorization.
+- Use HTTPS.
+- Validate QR tokens on the backend.
+- QR tokens must expire after 5 seconds.
+- Do not trust client-side attendance status.
+- Prevent duplicate attendance.
+- Implement rate limiting.
+- Secure authentication tokens.
+- Enforce server-side logout restrictions.
+- Implement device registration and suspicious device detection.
+- Maintain administrative audit logs.
+
+## 7. Attendance business logic
+
+A session has the following lifecycle:
+
+CREATED → ACTIVE → STOPPED → PUBLISHED
+
+A session can also be DELETED before publication.
+
+Only ACTIVE sessions accept attendance.
+
+When stopped, QR submissions must be rejected.
+
+Before publication, admins can correct attendance.
+
+Students do not need to be enrolled in a course to mark attendance. For now, assume all students are in all courses. Save students who scan as PRESENT; do not create ABSENT records. Publishing finalizes the present records. For each course, calculate a student's attendance percentage as their published present count divided by the number of published sessions for that course, multiplied by 100. Calculate the overall percentage from their present count and the total published session count across courses.
+
+Whether sessions published before a student registers count toward that student's percentages remains to be confirmed.
+
+Published records must be protected from modification.
+
+Only published sessions count towards attendance percentages.
+
+## 8. Development instructions
+
+Do not generate the entire project in one uncontrolled operation.
+
+Follow a modular development process:
+
+1. Analyze requirements.
+2. Design architecture.
+3. Create database schema.
+4. Implement authentication.
+5. Implement admin portal.
+6. Implement attendance backend.
+7. Implement QR generation and validation.
+8. Implement Android application.
+9. Implement master attendance and exports.
+10. Implement testing.
+11. Prepare deployment.
+
+Before implementing each module:
+- Explain the intended architecture.
+- Identify dependencies.
+- Implement the module.
+- Test its functionality.
+- Verify integration with existing modules.
+
+Do not duplicate business logic across frontend and backend.
+
+Keep all sensitive operations on the backend.
+
+Do not hardcode secrets or credentials.
+
+Use environment variables and provide `.env.example`.
+
+Write clean, modular, typed and maintainable code.
+
+Create proper API documentation.
+
+Include database migrations and seed scripts.
+
+Write unit tests and integration tests for important business logic.
+
+Do not invent missing business requirements. Maintain a list of unresolved decisions and ask before implementing behavior that materially affects attendance records or security.
+
+Unresolved registration decision: confirm whether WhatsApp numbers require verification or must be unique across students.
+
+## 9. Expected deliverables
+
+- Complete source code.
+- Android application.
+- Admin web portal.
+- Student web portal.
+- Backend REST API.
+- PostgreSQL database schema.
+- Prisma migrations.
+- API documentation.
+- Environment configuration example.
+- Testing suite.
+- Deployment instructions.
+- README documentation.
+
+The final application must be functional end-to-end, not merely a UI prototype.
+
+Prioritize correctness, security, data consistency and maintainability over rapid code generation.

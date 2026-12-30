@@ -1,0 +1,55 @@
+ATTENDANCE APP - CURRENT LIMITATIONS AND PLAN
+Last checked: 26 December 2026
+
+Planned class size: approximately 200-300 students.
+
+FIREBASE PLAN
+- Decision: use Firebase's no-cost Spark plan for email/password authentication.
+- A Firebase project is connected on Spark for the web app and the current
+  Android development package. A temporary administrator has been provisioned.
+- The temporary administrator uses a non-deliverable @example.invalid login.
+  Its email is not verified and email-based password recovery is unavailable.
+  Replace it with a verified administrator email before production use.
+- The project can be upgraded to the pay-as-you-go Blaze plan later if needed.
+  Linking a Cloud Billing account upgrades the project and may lead to charges
+  for eligible usage beyond free quotas. Review the pricing before upgrading.
+- Upgrading Firebase does not automatically remove every signup, Gmail, or app
+  rate limit. Check the current quotas and request increases when necessary.
+
+STUDENT REGISTRATION
+- Firebase normally limits new account creation to 100 accounts per hour per
+  IP address. Students on campus Wi-Fi may share one public IP address.
+- Ask students to register ahead of time in groups over several hours, or
+  request a temporary quota increase from Firebase.
+
+EMAIL OTP
+- The app sends numeric verification codes through the configured Gmail SMTP
+  account, separately from Firebase. OTP delivery has not yet been tested with
+  a real student inbox.
+- A personal Gmail account may be limited after 500 sent messages per day.
+  Other email sent from the same account and repeated OTP requests count too;
+  Google may also restrict unusually high sending activity.
+
+ATTENDANCE SCANS
+- The API currently limits each IP address to 120 requests per minute across
+  all endpoints, per running process. Students sharing a public IP may hit
+  this limit when many scan at once.
+- Before launch, adjust rate limiting with appropriate abuse protection and
+  test attendance scans with a load representative of 200-300 students.
+  Backend limit implementation: apps/api/src/http/app.ts
+- QR codes expire after five seconds and refresh during an active session.
+  Actual capacity and scanning reliability have not yet been established.
+
+NOTES
+- Firebase, Gmail, Supabase and application hosting have separate quotas or
+  costs. The Firebase free plan alone does not make every service free.
+- The Android debug APK currently has no backend URL and cannot sign in or
+  mark attendance. Rebuild it with the reachable HTTPS API address.
+- The temporary administrator must be replaced with a verified account, and
+  the web and Android flows must be tested, before the system is ready to launch.
+- Limits and prices can change; check the official pages before deployment.
+
+REFERENCES
+https://firebase.google.com/docs/auth/limits
+https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
+https://support.google.com/mail/answer/22839

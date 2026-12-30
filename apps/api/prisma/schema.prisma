@@ -1,0 +1,155 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Email normalization and verification must be performed by the backend.
+// WhatsApp verification and uniqueness rules are awaiting confirmation.
+model Student {
+  id             String   @id @default(uuid()) @db.Uuid
+  firebaseUid    String   @unique
+  email          String   @unique
+  name           String
+  whatsappNumber String
+  logoutBlockedUntil DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  sessionAttendance SessionAttendance[]
+  masterAttendance  MasterAttendance[]
+  deviceSessions    DeviceSession[]
+}
+
+// Verification is bound to the Firebase UID and current email address.
+model RegistrationChallenge {
+  id             String   @id @default(uuid()) @db.Uuid
+  firebaseUid    String   @unique
+  email          String
+  digest         String   @db.Char(64)
+  expiresAt      DateTime
+  lastSentAt     DateTime
+  failedAttempts Int      @default(0)
+  verifiedAt     DateTime?
+  completedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+// Shared counters for API throttling across serverless instances.
+model ApiRateLimit {
+  key       String   @id
+  totalHits Int
+  resetTime DateTime @db.Timestamptz(3)
+
+  @@index([resetTime])
+}
+
+model DeviceSession {
+  id          String    @id @default(uuid()) @db.Uuid
+  studentId   String    @db.Uuid
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  deviceId    String    @db.Uuid
+  tokenDigest String    @unique @db.Char(64)
+  newDevice   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  @@index([studentId, deviceId])
+}
+
+model Admin {
+  id          String     @id @default(uuid()) @db.Uuid
+  firebaseUid String     @unique
+  email       String     @unique
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  auditLogs   AuditLog[]
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  adminId   String   @db.Uuid
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Restrict)
+  action    String
+  targetId  String?  @db.Uuid
+  details   Json?
+  createdAt DateTime @default(now())
+
+  @@index([adminId, createdAt])
+  @@index([targetId, createdAt])
+}
+
+model Course {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions  AttendanceSession[]
+}
+
+enum AttendanceSessionStatus {
+  CREATED
+  ACTIVE
+  STOPPED
+  PUBLISHED
+  DELETED
+}
+
+model AttendanceSession {
+  id                String                  @id @default(uuid()) @db.Uuid
+  courseId          String                  @db.Uuid
+  course            Course                  @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  attendanceDate    DateTime                @db.Date
+  status            AttendanceSessionStatus @default(CREATED)
+  startedAt         DateTime?
+  endedAt           DateTime?
+  publishedAt       DateTime?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  attendance        SessionAttendance[]
+  masterAttendance  MasterAttendance[]
+  qrTokens          QrToken[]
+
+  @@index([courseId, attendanceDate])
+  @@index([status])
+}
+
+model SessionAttendance {
+  id        String            @id @default(uuid()) @db.Uuid
+  sessionId String            @db.Uuid
+  studentId String            @db.Uuid
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student   Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  markedAt  DateTime          @default(now())
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+}
+
+model MasterAttendance {
+  id          String            @id @default(uuid()) @db.Uuid
+  sessionId   String            @db.Uuid
+  studentId   String            @db.Uuid
+  session     AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  student     Student           @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  markedAt    DateTime
+  publishedAt DateTime
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+}
+
+model QrToken {
+  id        String            @id @default(uuid()) @db.Uuid
+  sessionId String            @db.Uuid
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Restrict)
+  digest    String            @unique @db.Char(64)
+  expiresAt DateTime
+  createdAt DateTime          @default(now())
+
+  @@index([sessionId, expiresAt])
+}
